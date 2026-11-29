@@ -25,7 +25,7 @@ body {
   align-items: center;
 }
 
-/* Keskusteluikkuna */
+/* Chat container */
 
 .chat {
   width: 100%;
@@ -40,7 +40,7 @@ body {
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
 }
 
-/* Otsikko */
+/* Header */
 
 .chat__header {
   display: flex;
@@ -68,16 +68,17 @@ body {
   color: #60a5fa;
 }
 
-/* Keskustelualue */
+/* Chat messages area */
 
 .chat__messages {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 25px;
+  padding: 30px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 24px;
+  background: #0f172a;
 }
 
 .chat__empty {
@@ -87,38 +88,90 @@ body {
   font-size: 1rem;
 }
 
-/* Viestit */
+.chat__empty[hidden] {
+  display: none;
+}
+
+/* Message bubbles */
 
 .msg {
+  position: relative;
+  width: fit-content;
   max-width: 80%;
-  padding: 14px 18px;
+  flex-shrink: 0;
+  margin-top: 28px;
+  padding: 14px 20px;
   border-radius: 16px;
   line-height: 1.6;
+  font-size: 0.95rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
+/* Sender labels */
+
+.msg::before {
+  position: absolute;
+  top: -25px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* User messages */
+
 .msg--user {
   align-self: flex-end;
   background: var(--user);
-  color: white;
+  color: #ffffff;
   border-bottom-right-radius: 4px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
 }
+
+.msg--user::before {
+  content: "You";
+  right: 4px;
+  color: #93c5fd;
+}
+
+/* AI assistant messages */
 
 .msg--assistant {
   align-self: flex-start;
   background: var(--bot);
+  color: var(--text);
+  border: 1px solid #475569;
+  border-left: 3px solid #34d399;
   border-bottom-left-radius: 4px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
 }
+
+.msg--assistant::before {
+  content: "AI Assistant";
+  left: 4px;
+  color: #34d399;
+}
+
+/* Error messages */
 
 .msg--error {
   align-self: flex-start;
   background: #450a0a;
   color: var(--error);
+  border: 1px solid #991b1b;
 }
+
+.msg--error::before {
+  content: "Error";
+  left: 4px;
+  color: var(--error);
+}
+
+/* Typing animation */
 
 .msg--typing::after {
   content: "▍";
+  color: #34d399;
   animation: blink 1s steps(1) infinite;
 }
 
@@ -128,10 +181,11 @@ body {
   }
 }
 
-/* Viestin kirjoittaminen */
+/* Message input area */
 
 .chat__form {
   display: flex;
+  align-items: stretch;
   gap: 12px;
   padding: 20px;
   background: #172033;
@@ -148,6 +202,7 @@ body {
   border: 1px solid #475569;
   border-radius: 12px;
   font: inherit;
+  line-height: 1.5;
 }
 
 .chat__form textarea::placeholder {
@@ -159,7 +214,7 @@ body {
   border-color: transparent;
 }
 
-/* Painikkeet */
+/* Buttons */
 
 .btn {
   border: none;
@@ -170,11 +225,15 @@ body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.2s;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   background: #2563eb;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:disabled {
@@ -189,11 +248,16 @@ body {
   padding: 10px 16px;
 }
 
-.btn--ghost:hover {
+.btn--ghost:hover:not(:disabled) {
   background: #334155;
 }
 
-/* Vierityspalkki */
+/* Scrollbar */
+
+.chat__messages {
+  scrollbar-width: thin;
+  scrollbar-color: #475569 transparent;
+}
 
 .chat__messages::-webkit-scrollbar {
   width: 6px;
@@ -204,7 +268,7 @@ body {
   border-radius: 10px;
 }
 
-/* Mobiilinäkymä */
+/* Mobile layout */
 
 @media (max-width: 600px) {
   body {
@@ -212,8 +276,10 @@ body {
   }
 
   .chat {
+    height: 100vh;
     height: 100dvh;
     border-radius: 0;
+    border: none;
   }
 
   .chat__header {
@@ -221,16 +287,23 @@ body {
     padding: 16px;
   }
 
+  .chat__header h1 {
+    font-size: 1.3rem;
+  }
+
   .chat__messages {
-    padding: 15px;
+    padding: 20px 15px;
+    gap: 18px;
   }
 
   .chat__form {
     padding: 12px;
+    gap: 8px;
   }
 
   .msg {
     max-width: 90%;
+    padding: 12px 16px;
   }
 
   .btn {
