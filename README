@@ -1,0 +1,17 @@
+A local AI chat application running on a cPouta Linux server.
+
+## Technologies
+
+- Flask and Gunicorn
+- Ollama (qwen2.5:0.5b)
+- MariaDB
+- Nginx
+- GitHub Actions
+
+## Links
+
+- [Chat application](http://195.148.20.149/viikko5/)
+- [Project documentation](http://195.148.20.149/viikko5/docs/)
+- [Failed deployment test](https://github.com/KeppuliHeppuli/viikko5-llm-chat/actions/runs/46207449133)
+
+The documentation page contains the implementation details, server configuration, test results and command outputs.
