@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5 - LLM Chat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body data-base="{{ request.script_root }}">
+    <header>
+        <h1>Week 5 - LLM Chat</h1>
+        <p>Self-hosted AI assistant</p>
+    </header>
+
+    <main>
+        <div class="chat-container">
+            <h2>AI Chat</h2>
+            <p>Model: {{ model }}</p>
+
+            <div id="chat-messages"></div>
+
+            <form id="chat-form">
+                <input
+                    type="text"
+                    id="message"
+                    placeholder="Type your message..."
+                    maxlength="2000"
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit">Send</button>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>Week 5 - CI/CD and Self-Hosted LLM</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
