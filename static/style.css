@@ -310,3 +310,13 @@ body {
     padding: 10px 14px;
   }
 }
+.chat__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chat__actions a {
+  text-decoration: none;
+}

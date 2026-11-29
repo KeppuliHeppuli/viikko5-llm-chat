@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 5 - Documentation</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f1f5f9;
+      font-family: system-ui, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #1e293b;
+      padding: 30px 20px;
+      text-align: center;
+      border-bottom: 1px solid #334155;
+    }
+
+    header h1 {
+      margin: 0 0 15px;
+    }
+
+    nav a {
+      display: inline-block;
+      background: #2563eb;
+      color: white;
+      padding: 10px 18px;
+      margin: 5px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      background: #1d4ed8;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    section {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #60a5fa;
+    }
+
+    a {
+      color: #60a5fa;
+    }
+
+    pre {
+      background: #0f172a;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #475569;
+      text-align: left;
+    }
+
+    .passed {
+      color: #34d399;
+    }
+
+    details {
+      margin: 12px 0;
+      background: #172033;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #1e293b;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Week 5 - LLM Chat &amp; CI/CD</h1>
+
+  <nav>
+    <a href="/viikko5/">Chat application</a>
+    <a href="https://github.com/KeppuliHeppuli/viikko5-llm-chat">
+      GitHub
+    </a>
+  </nav>
+</header>
+
+<main>
+
+  <section>
+    <h2>About the project</h2>
+
+    <p>
+      This week I set up a local AI chat application on my
+      Linux server using Flask, Gunicorn, Ollama and MariaDB.
+      I also set up automatic testing and deployment with
+      GitHub Actions.
+    </p>
+
+    <h3>How it works</h3>
+
+    <pre>
+Browser
+   |
+ Nginx
+   |
+Gunicorn / Flask
+   |
+   +-- Ollama (AI responses)
+   |
+   +-- MariaDB (chat history)
+    </pre>
+
+    <p>
+      Nginx forwards requests to Flask through a Unix socket.
+      Flask sends messages to Ollama and saves the conversation
+      in MariaDB.
+    </p>
+  </section>
+
+  <section>
+    <h2>CI/CD</h2>
+
+    <p>
+      On pull requests, GitHub Actions runs Ruff, Pytest
+      and a shell syntax check. On a push to main, it runs
+      the same checks and deploys the application if they pass.
+      Manual deployment from main is also possible.
+    </p>
+
+    <p>
+      The files are copied to the server using SSH and rsync.
+      The deployment script updates the application and its
+      configuration. It checks the Nginx configuration before
+      reloading it.
+    </p>
+
+    <p>
+      The deployment is verified by comparing the commit SHA
+      with the value returned by
+      <a href="/viikko5/health">/viikko5/health</a>.
+    </p>
+
+    <h3>Successful deployments</h3>
+
+    <pre>6d124e9 Init LLM chat app with CI/CD
+0379a81 Reverting to given index.html, but updating CSS styling
+6c66a64 Improved chat layout &amp; readibility</pre>
+
+    <p>Health endpoint and Git HEAD during testing:</p>
+
+    <pre>6c66a64e355ae02c7ee63254ee1947c79cff0f13</pre>
+
+    <p>
+      I also added a failing test on purpose to check that
+      a broken commit would not be deployed. The deployment
+      was skipped and the previous version kept working.
+      I then reverted the commit.
+    </p>
+
+    <a href="https://github.com/KeppuliHeppuli/viikko5-llm-chat/actions/runs/46207449133">
+      Failed workflow run
+    </a>
+  </section>
+
+  <section>
+    <h2>Users and permissions</h2>
+
+    <ul>
+      <li>ubuntu - server administration and deployment.</li>
+      <li>chatapp - non-login user running the application.</li>
+      <li>www-data - Nginx user with access to the socket.</li>
+      <li>chatapp@localhost - MariaDB user.</li>
+    </ul>
+
+    <p>
+      The application files are owned by ubuntu.
+      The environment file is owned by root:chatapp
+      with permissions 640. The socket is owned by
+      chatapp:chatapp with permissions 770.
+    </p>
+
+    <p>
+      Database credentials are stored in
+      /etc/chatapp/chatapp.env. The database permissions
+      are limited to the chatapp database, although the
+      original setup grants more permissions than the
+      application currently needs.
+    </p>
+
+    <p>
+      I created a separate SSH key for GitHub Actions.
+      The connection details and private key are stored
+      in GitHub Actions secrets:
+    </p>
+
+    <pre>CPOUTA_HOST
+CPOUTA_USER
+CPOUTA_SSH_KEY
+CPOUTA_KNOWN_HOSTS</pre>
+
+    <p>
+      SSH port 22 is open because GitHub runners use
+      changing IP addresses. The deployment uses SSH
+      key authentication.
+    </p>
+  </section>
+
+  <section>
+    <h2>Nginx</h2>
+
+    <p>
+      I added the following line inside the existing
+      Nginx server configuration:
+    </p>
+
+    <pre>include snippets/chatapp.conf;</pre>
+
+    <p>
+      The snippet handles /viikko5/ separately from the
+      other pages. I did not have to replace the previous
+      configurations.
+    </p>
+
+    <p>
+      Ollama listens on localhost and Gunicorn uses
+      /run/chatapp/gunicorn.sock, so neither is directly
+      accessible from the internet.
+    </p>
+  </section>
+
+  <section>
+    <h2>Model and resources</h2>
+
+    <p>
+      I chose qwen2.5:0.5b because it is small and can
+      run on the server's CPU without using too much memory.
+    </p>
+
+    <table>
+      <tr><th>Resource</th><th>Value</th></tr>
+      <tr><td>Model size</td><td>397 MB</td></tr>
+      <tr><td>Loaded model size</td><td>486 MB</td></tr>
+      <tr><td>CPU cores</td><td>4</td></tr>
+      <tr><td>Total RAM</td><td>7.6 GiB</td></tr>
+      <tr><td>Used RAM with model loaded</td><td>1.3 GiB</td></tr>
+      <tr><td>Available RAM</td><td>6.3 GiB</td></tr>
+      <tr><td>Disk usage</td><td>6.3 GiB / 77 GiB (9%)</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Database replication</h2>
+
+    <p>
+      The chat database is replicated to Server B using
+      the replication from Week 4. There are no replication
+      filters, so the new database is replicated automatically.
+    </p>
+
+    <p>
+      I checked both servers and they had 10 messages
+      in the database. Both replication threads were running.
+    </p>
+
+    <pre>Server A: 10 messages
+Server B: 10 messages
+
+Slave_IO_Running: Yes
+Slave_SQL_Running: Yes</pre>
+  </section>
+
+  <section>
+    <h2>Testing</h2>
+
+    <table>
+      <tr><th>Test</th><th>Result</th></tr>
+      <tr>
+        <td>Chat page is publicly accessible</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>Local AI model responds</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>Chat history remains after refreshing</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>Private browser window starts empty</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>Model and application are not directly accessible</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>At least two successful deployments</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>Health endpoint matches commit SHA</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>Failing test blocks deployment</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>Automatic startup after reboot</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>Previous weeks still work</td>
+        <td class="passed">Passed</td>
+      </tr>
+      <tr>
+        <td>Database replication</td>
+        <td class="passed">Passed</td>
+      </tr>
+    </table>
+
+    <h3>External connection tests</h3>
+
+    <p>I tested the ports from my Windows computer.</p>
+
+    <pre>Port 11434 (Ollama): False
+Port 5000 (Week 2 Gunicorn): False
+Port 80 (Nginx): True</pre>
+
+    <h3>Reboot test</h3>
+
+    <pre>$ systemctl is-active chatapp ollama nginx mariadb
+active
+active
+active
+active
+
+$ uptime
+02:44:38 up 0 min, 2 users, load average: 1.87, 0.54, 0.18</pre>
+
+    <p>
+      All services started automatically and the chat
+      worked after rebooting.
+    </p>
+  </section>
+
+  <section>
+    <h2>Server evidence</h2>
+
+    <p>
+      Command outputs collected during testing.
+      Sensitive information and unnecessary log entries
+      have been removed.
+    </p>
+
+    <details>
+      <summary>Service status and user</summary>
+
+      <pre>$ systemctl status chatapp --no-pager
+
+chatapp.service - LLM-chat (Flask + Gunicorn)
+Loaded: loaded (/etc/systemd/system/chatapp.service; enabled; preset: enabled)
+Active: active (running) since Sun 2026-11-29 02:27:55 EET
+Main PID: 434078 (gunicorn)
+Tasks: 5 (limit: 7955)
+Memory: 72.9M (peak: 73.6M)
+CPU: 617ms
+
+$ systemctl show chatapp -p User -p Group
+User=chatapp
+Group=chatapp</pre>
+    </details>
+
+    <details>
+      <summary>File ownership and permissions</summary>
+
+      <pre>$ ls -ld /opt/chatapp/app
+drwxr-xr-x 6 ubuntu ubuntu 4096 Nov 29 02:27 /opt/chatapp/app
+
+$ ls -l /opt/chatapp/app
+total 52
+-rw-rw-r-- 1 ubuntu ubuntu   41 Nov 29 02:27 REVISION
+-rw-r--r-- 1 ubuntu ubuntu 4482 Nov 29 02:27 app.py
+-rw-r--r-- 1 ubuntu ubuntu 1918 Nov 29 02:27 db.py
+drwxr-xr-x 5 ubuntu ubuntu 4096 Nov 29 02:27 deploy
+-rw-r--r-- 1 ubuntu ubuntu  150 Nov 29 02:27 pyproject.toml
+-rw-r--r-- 1 ubuntu ubuntu   40 Nov 29 02:27 requirements-dev.txt
+-rw-r--r-- 1 ubuntu ubuntu   61 Nov 29 02:27 requirements.txt
+drwxr-xr-x 2 ubuntu ubuntu 4096 Nov 29 02:27 scripts
+drwxr-xr-x 2 ubuntu ubuntu 4096 Nov 29 02:27 static
+drwxr-xr-x 2 ubuntu ubuntu 4096 Nov 29 02:27 templates
+-rw-r--r-- 1 ubuntu ubuntu 4979 Nov 29 02:27 test_app.py
+
+$ sudo ls -l /etc/chatapp/chatapp.env
+-rw-r----- 1 root chatapp 264 Nov 29 01:49 /etc/chatapp/chatapp.env
+
+$ ls -l /run/chatapp/gunicorn.sock
+srwxrwx--- 1 chatapp chatapp 0 Nov 29 02:27 /run/chatapp/gunicorn.sock</pre>
+    </details>
+
+    <details>
+      <summary>Database permissions</summary>
+
+      <pre>SHOW GRANTS FOR 'chatapp'@'localhost';
+
+GRANT USAGE ON *.* TO `chatapp`@`localhost`
+IDENTIFIED BY PASSWORD '[REDACTED]'
+
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER
+ON `chatapp`.* TO `chatapp`@`localhost`</pre>
+    </details>
+
+    <details>
+      <summary>Ollama, memory and disk</summary>
+
+      <pre>$ ollama list
+NAME            ID              SIZE
+qwen2.5:0.5b    a8b0c5157701    397 MB
+
+$ ollama ps
+NAME            ID              SIZE      PROCESSOR    CONTEXT
+qwen2.5:0.5b    a8b0c5157701    486 MB    100% CPU     4096
+
+$ free -h
+               total   used    free    shared  buff/cache  available
+Mem:           7.6Gi   1.3Gi   2.0Gi   4.1Mi   4.6Gi       6.3Gi
+Swap:          0B      0B      0B
+
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        77G  6.3G   71G   9% /</pre>
+    </details>
+
+    <details>
+      <summary>Network ports and Unix socket</summary>
+
+      <pre>$ sudo ss -ltnp
+Relevant entries:
+
+LISTEN  127.0.0.1:11434   ollama
+LISTEN  127.0.0.1:3306    mariadbd
+LISTEN  127.0.0.1:36981   llama-server
+LISTEN  127.0.0.1:5000    gunicorn (Week 2)
+LISTEN  0.0.0.0:22       sshd
+LISTEN  0.0.0.0:80       nginx
+LISTEN  [::]:22          sshd
+LISTEN  [::]:80          nginx
+
+$ sudo ss -lxnp | grep gunicorn
+LISTEN /run/chatapp/gunicorn.sock
+users:(("gunicorn",pid=434087,fd=3),
+       ("gunicorn",pid=434086,fd=3),
+       ("gunicorn",pid=434078,fd=3))</pre>
+    </details>
+  </section>
+
+  <section>
+    <h2>Problems and what I learned</h2>
+
+    <p>
+      One problem I had was that I could open the chat page
+      but couldn't send any messages. The IDs in my HTML
+      didn't match the JavaScript. I fixed this by using
+      the original HTML and changing only the CSS.
+    </p>
+
+    <p>
+      I also learned how GitHub Actions can prevent broken
+      code from being deployed when a test fails.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  Week 5 - Linux Server Project
+</footer>
+
+</body>
+</html>

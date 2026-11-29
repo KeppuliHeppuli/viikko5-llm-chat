@@ -14,7 +14,10 @@
         <h1>LLM-chat</h1>
         <p class="chat__meta">Malli: <code>{{ model }}</code> · Nginx → Gunicorn/Flask → Ollama · MariaDB</p>
       </div>
-      <button type="button" id="new-chat" class="btn btn--ghost">Uusi keskustelu</button>
+      <div class="chat__actions">
+  <a href="{{ url_for('docs') }}" class="btn btn--ghost">Documentation</a>
+  <button type="button" id="new-chat" class="btn btn--ghost">Uusi keskustelu</button>
+</div>
     </header>
 
     <section id="messages" class="chat__messages" aria-live="polite">
